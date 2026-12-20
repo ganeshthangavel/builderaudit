@@ -9,6 +9,7 @@ const config = require('./config');
 const db = require('./db');
 const auth = require('./auth');
 const email = require('./email');
+const admin = require('./admin');
 const { scoreWebsite } = require('./scorer-ai');
 const { crawlWebsiteScrapFly, isAvailable: isScrapFlyAvailable } = require('./crawler-scrapfly');
 
@@ -75,6 +76,18 @@ app.get('/privacy', (req, res) => res.sendFile(path.join(PUBLIC, 'privacy.html')
 app.get('/terms', (req, res) => res.sendFile(path.join(PUBLIC, 'terms.html')));
 app.get('/contact', (req, res) => res.sendFile(path.join(PUBLIC, 'contact.html')));
 app.get('/insights', (req, res) => res.sendFile(path.join(PUBLIC, 'insights.html')));
+/* Admin panel — page and API both 404 for anyone who isn't an admin.
+   Admins are set with the ADMIN_EMAILS variable in Railway (comma-separated). */
+app.get('/admin', (req, res) => {
+  if (!admin.isAdmin(req.user)) {
+    if (!req.user) return res.redirect(302, '/login?next=/admin');
+    return res.status(404).send('Not found');
+  }
+  res.set('Cache-Control', 'no-store');
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  res.sendFile(path.join(PUBLIC, 'admin.html'));
+});
+app.use('/api/admin', admin.router);
 app.get('/r/:token', (req, res) => res.sendFile(path.join(PUBLIC, 'share.html')));
 
 // SEO / crawler files

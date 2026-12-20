@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · BuilderAudit</title>
+<link rel="icon" href="/assets/logo/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fill: #FFD24D; --accent: #5247B8; --accent-d: #3E33A0;
+    --surface: #FBF5E1; --card: #ffffff; --cream2: #F4EDD8;
+    --ink: #1B1A17; --muted: #5C5851; --grid: #E6DEC6;
+    --good: #2D7A4C; --warn: #B8721F; --bad: #C0392B;
+    --display: "Hanken Grotesk", -apple-system, sans-serif;
+    --body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --border: 2px solid var(--ink);
+    --shadow: 6px 6px 0 var(--ink); --shadow-sm: 4px 4px 0 var(--ink); --shadow-btn: 3px 3px 0 var(--ink);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--body); font-size: 14px; -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent-d); }
+  button, input, select { font: inherit; color: inherit; }
+
+  .top { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: var(--border); }
+  .top-inner { max-width: 1400px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 900; font-size: 20px; text-decoration: none; color: var(--ink); }
+  .brand img { width: 30px; height: 30px; }
+  .brand .tag { background: var(--ink); color: var(--fill); font-size: 11px; letter-spacing: .08em; padding: 3px 7px; border-radius: 4px; text-transform: uppercase; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { border: var(--border); background: var(--card); padding: 7px 14px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+  .tab:hover { background: var(--cream2); }
+  .tab.on { background: var(--fill); box-shadow: var(--shadow-btn); }
+  .tab .n { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .who { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 24px; }
+  h1 { font-family: var(--display); font-weight: 900; font-size: 30px; margin: 0 0 4px; letter-spacing: -.01em; }
+  h2 { font-family: var(--display); font-weight: 800; font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); padding: 18px; }
+  .card .hint { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .tile { background: var(--card); border: var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow-sm); }
+  .tile.hero { background: var(--fill); }
+  .tile .lbl { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .tile.hero .lbl { color: var(--ink); }
+  .tile .val { font-family: var(--display); font-weight: 900; font-size: 32px; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile .foot { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .tile.hero .foot { color: var(--ink); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; align-items: start; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .full { margin-bottom: 18px; }
+  @media (max-width: 1000px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  .chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-right: var(--border); background: var(--card); padding: 5px 11px; cursor: pointer; font-weight: 600; font-size: 12.5px; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--ink); color: var(--fill); }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart .axis text { fill: var(--muted); font-size: 11px; font-family: var(--body); }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; padding: 7px 10px; border-radius: 6px; font-size: 12.5px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); z-index: 5; }
+  .tip b { font-family: var(--display); font-size: 15px; }
+  .tablelink { background: none; border: 0; padding: 0; color: var(--accent-d); text-decoration: underline; cursor: pointer; font-size: 12.5px; }
+
+  .hbar { display: grid; grid-template-columns: 140px 1fr 40px; align-items: center; gap: 10px; margin: 7px 0; font-size: 13px; }
+  .hbar .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbar .track { height: 14px; background: var(--cream2); border-radius: 0 4px 4px 0; }
+  .hbar .fillb { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .hbar .num { text-align: right; font-family: var(--mono); font-size: 12.5px; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .filters input, .filters select { border: var(--border); border-radius: 8px; background: var(--card); padding: 7px 10px; }
+  .filters input[type=search] { min-width: 260px; }
+  .filters label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .btn { border: var(--border); background: var(--card); border-radius: 8px; padding: 7px 13px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-btn); text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--cream2); }
+  .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.primary { background: var(--fill); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .spacer { flex: 1; }
+
+  .tbl-wrap { overflow-x: auto; border: var(--border); border-radius: 12px; background: var(--card); box-shadow: var(--shadow-sm); }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; padding: 10px 12px; border-bottom: var(--border); background: var(--cream2); white-space: nowrap; }
+  th.sortable { cursor: pointer; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr.click { cursor: pointer; }
+  tbody tr.click:hover td { background: #FFF8DC; }
+  td.mono, .mono { font-family: var(--mono); font-size: 12.5px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .cell-main { font-weight: 600; }
+  .cell-sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wrapcell { max-width: 520px; white-space: pre-wrap; word-break: break-word; }
+
+  .score { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding: 3px 8px; border-radius: 999px; font-family: var(--display); font-weight: 800; font-size: 13px; border: 2px solid currentColor; background: #fff; }
+  .score.good { color: var(--good); } .score.warn { color: var(--warn); } .score.bad { color: var(--bad); } .score.none { color: var(--muted); }
+  .chip { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--cream2); margin: 0 4px 4px 0; white-space: nowrap; }
+  .chip.dark { background: var(--ink); color: #fff; }
+  .chip.yes { background: #E2F1E7; border-color: var(--good); color: var(--good); }
+  .chip.no { background: #fff; border-color: #bbb; color: var(--muted); }
+
+  .pager { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(27,26,23,.35); z-index: 40; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(780px, 100vw); background: var(--surface); border-left: var(--border); z-index: 41; overflow-y: auto; box-shadow: -8px 0 0 rgba(27,26,23,.12); }
+  .drawer-head { position: sticky; top: 0; background: var(--surface); border-bottom: var(--border); padding: 16px 22px; display: flex; gap: 14px; align-items: flex-start; z-index: 2; }
+  .drawer-head h2 { font-size: 21px; margin: 0; }
+  .drawer-body { padding: 20px 22px 60px; }
+  .drawer section { margin-bottom: 22px; }
+  .drawer h3 { font-family: var(--display); font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 10px; }
+  .kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; font-size: 13.5px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; word-break: break-word; }
+  .item { background: var(--card); border: var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .item .t { font-weight: 700; margin-bottom: 4px; }
+  .item .d { color: var(--muted); font-size: 13px; }
+  .quote { font-family: var(--display); font-weight: 800; font-size: 18px; line-height: 1.3; margin: 0 0 6px; }
+  .tq { display: grid; grid-template-columns: 1fr 120px 36px; gap: 10px; align-items: center; margin: 6px 0; font-size: 13px; }
+  .tq .track { height: 10px; background: var(--cream2); border-radius: 0 4px 4px 0; }
+  .tq .fillb { height: 100%; border-radius: 0 4px 4px 0; background: var(--accent); }
+  details summary { cursor: pointer; font-weight: 600; }
+  pre.json { background: var(--ink); color: #F4EDD8; padding: 14px; border-radius: 10px; font-family: var(--mono); font-size: 12px; overflow: auto; max-height: 480px; }
+  .x { margin-left: auto; border: var(--border); background: var(--card); border-radius: 8px; width: 36px; height: 36px; font-size: 18px; cursor: pointer; flex-shrink: 0; }
+
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+  .err { background: #FDECEA; border: 2px solid var(--bad); color: var(--bad); padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; }
+  .loading { color: var(--muted); padding: 30px 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div id="root"><div class="wrap loading">Loading admin…</div></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+/* ── helpers ─────────────────────────────────────────────────────────────── */
+async function api(path) {
+  const r = await fetch('/api/admin' + path, { credentials: 'same-origin' });
+  if (r.status === 404 && path === '/me') throw new Error('NOACCESS');
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('Request failed (' + r.status + ')'));
+  return j;
+}
+const qs = obj => {
+  const p = new URLSearchParams();
+  Object.entries(obj).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) p.set(k, v); });
+  const s = p.toString(); return s ? '?' + s : '';
+};
+const fmtN = n => (n === null || n === undefined) ? '—' : Number(n).toLocaleString('en-GB');
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const fmtDT = d => d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+const fmtWeek = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const ago = d => {
+  if (!d) return '—';
+  const s = (Date.now() - new Date(d).getTime()) / 1000;
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  if (s < 86400 * 30) return Math.round(s / 86400) + 'd ago';
+  return fmtDate(d);
+};
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+
+function Score({ v }) {
+  if (v === null || v === undefined) return <span className="score none" title="No score">—</span>;
+  const cls = v >= 70 ? 'good' : v >= 45 ? 'warn' : 'bad';
+  const word = v >= 70 ? 'strong' : v >= 45 ? 'mixed' : 'weak';
+  return <span className={'score ' + cls} title={'Score ' + v + ' (' + word + ')'}>{v}</span>;
+}
+function YesNo({ v, yes = 'Yes', no = 'No' }) { return <span className={'chip ' + (v ? 'yes' : 'no')}>{v ? '✓ ' + yes : no}</span>; }
+
+/* ── charts ──────────────────────────────────────────────────────────────── */
+function niceMax(m) { if (m <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(m))); const n = m / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+
+/* Single-series column chart with per-bar hover tooltip */
+function Columns({ data, x, y, label, height = 220, fmtX = v => v, color = 'var(--accent)', tipExtra }) {
+  const ref = useRef(null);
+  const [w, setW] = useState(600);
+  const [hover, setHover] = useState(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const ro = new ResizeObserver(e => setW(e[0].contentRect.width)); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const padL = 34, padB = 26, padT = 8, padR = 4;
+  const iw = Math.max(50, w - padL - padR), ih = height - padB - padT;
+  const max = niceMax(Math.max(1, ...data.map(d => d[y] || 0)));
+  const step = iw / Math.max(1, data.length);
+  const gap = data.length > 60 ? 1 : 2;
+  const bw = Math.max(1, step - gap);
+  const ticks = [0, max / 2, max];
+  const labelEvery = Math.ceil(data.length / Math.max(1, Math.floor(iw / 64)));
+  const r = Math.min(4, bw / 2);
+  return (
+    <div className="chart" ref={ref} onMouseLeave={() => setHover(null)}>
+      <svg height={height} role="img" aria-label={label}>
+        <g className="axis">
+          {ticks.map(t => (
+            <g key={t}>
+              <line className="gridline" x1={padL} x2={padL + iw} y1={padT + ih - t / max * ih} y2={padT + ih - t / max * ih} />
+              <text x={padL - 6} y={padT + ih - t / max * ih + 4} textAnchor="end">{fmtN(t)}</text>
+            </g>
+          ))}
+        </g>
+        {data.map((d, i) => {
+          const v = d[y] || 0, h = v / max * ih, bx = padL + i * step, by = padT + ih - h;
+          const path = h <= 0 ? '' : h < r
+            ? `M${bx},${padT + ih}h${bw}v${-h}h${-bw}Z`
+            : `M${bx},${padT + ih}V${by + r}Q${bx},${by} ${bx + r},${by}H${bx + bw - r}Q${bx + bw},${by} ${bx + bw},${by + r}V${padT + ih}Z`;
+          return (
+            <g key={i}>
+              {path && <path d={path} fill={color} opacity={hover === null || hover === i ? 1 : .55} />}
+              <rect x={bx - gap / 2} y={padT} width={step} height={ih} fill="transparent" onMouseEnter={() => setHover(i)} />
+            </g>
+          );
+        })}
+        <line x1={padL} x2={padL + iw} y1={padT + ih} y2={padT + ih} stroke="var(--ink)" strokeWidth="1.5" />
+        <g className="axis">
+          {data.map((d, i) => (i % labelEvery === 0) && (
+            <text key={i} x={padL + i * step + bw / 2} y={height - 8} textAnchor="middle">{fmtX(d[x])}</text>
+          ))}
+        </g>
+      </svg>
+      {hover !== null && data[hover] && (
+        <div className="tip" style={{ left: Math.min(Math.max(padL + hover * step + bw / 2, 70), w - 70), top: padT + ih - (data[hover][y] || 0) / max * ih }}>
+          <div>{fmtX(data[hover][x], true)}</div>
+          <b>{fmtN(data[hover][y])}</b> {label.toLowerCase()}
+          {tipExtra && tipExtra(data[hover])}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HBars({ rows, k, v }) {
+  const max = Math.max(1, ...rows.map(r => r[v]));
+  if (!rows.length) return <div className="empty">No data yet</div>;
+  return rows.map((r, i) => (
+    <div className="hbar" key={i} title={r[k] + ': ' + r[v]}>
+      <div className="lab">{r[k]}</div>
+      <div className="track"><div className="fillb" style={{ width: (r[v] / max * 100) + '%' }} /></div>
+      <div className="num">{fmtN(r[v])}</div>
+    </div>
+  ));
+}
+
+/* ── overview ────────────────────────────────────────────────────────────── */
+function Overview({ data, onOpenAudits }) {
+  const [range, setRange] = useState('52');
+  const [metric, setMetric] = useState('audits');
+  const weekly = useMemo(() => range === 'all' ? data.weekly : data.weekly.slice(-parseInt(range, 10)), [data, range]);
+  const t = data.totals;
+  const sumIn = (k) => weekly.reduce((a, d) => a + (d[k] || 0), 0);
+  const buckets = useMemo(() => {
+    const m = Object.fromEntries(data.scoreBuckets.map(b => [b.bucket, b.n]));
+    return Array.from({ length: 10 }, (_, i) => ({ b: i * 10, n: m[i * 10] || 0 }));
+  }, [data]);
+
+  const metricLabel = { audits: 'Audits', signups: 'Signups', homeowner_audits: 'Homeowner audits' }[metric];
+  return (
+    <>
+      <h1>Overview</h1>
+      <p className="sub">All history from {fmtDate(t.first_audit_at)} to {fmtDate(t.last_audit_at)}.</p>
+
+      <div className="tiles">
+        <div className="tile hero"><div className="lbl">Audits run</div><div className="val">{fmtN(t.audits)}</div><div className="foot">{fmtN(t.audits_30d)} in last 30 days</div></div>
+        <div className="tile"><div className="lbl">Accounts</div><div className="val">{fmtN(t.users)}</div><div className="foot">{fmtN(t.users_30d)} new in 30 days · {pct(t.users_verified, t.users)} verified</div></div>
+        <div className="tile"><div className="lbl">Unique sites</div><div className="val">{fmtN(t.unique_sites)}</div><div className="foot">{fmtN(t.audits_owned)} audits tied to accounts</div></div>
+        <div className="tile"><div className="lbl">Average score</div><div className="val">{t.avg_score ?? '—'}</div><div className="foot">out of 100, all audits</div></div>
+        <div className="tile"><div className="lbl">Enquiries</div><div className="val">{fmtN(t.enquiries)}</div><div className="foot">{fmtN(t.enquiries_open)} still marked new</div></div>
+        <div className="tile"><div className="lbl">Report leads</div><div className="val">{fmtN(t.report_leads)}</div><div className="foot">from {fmtN(t.audits_shared)} shared reports</div></div>
+        <div className="tile"><div className="lbl">Weekly emails</div><div className="val">{fmtN(t.weekly_opt_in)}</div><div className="foot">opted in · {fmtN(t.snapshots)} score snapshots</div></div>
+        <div className="tile"><div className="lbl">Feedback</div><div className="val">{fmtN(t.feedback)}</div><div className="foot">widget messages</div></div>
+      </div>
+
+      <div className="card full">
+        <div className="chart-head">
+          <div>
+            <h2>{metricLabel} per week</h2>
+            <p className="hint">{fmtN(sumIn(metric))} in the selected range. Hover a bar for the week.</p>
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <div className="seg" role="group" aria-label="Metric">
+              {[['audits', 'Audits'], ['signups', 'Signups'], ['homeowner_audits', 'Homeowner']].map(([k, l]) =>
+                <button key={k} className={metric === k ? 'on' : ''} onClick={() => setMetric(k)}>{l}</button>)}
+            </div>
+            <div className="seg" role="group" aria-label="Range">
+              {[['12', '12w'], ['26', '6m'], ['52', '1y'], ['all', 'All']].map(([k, l]) =>
+                <button key={k} className={range === k ? 'on' : ''} onClick={() => setRange(k)}>{l}</button>)}
+            </div>
+          </div>
+        </div>
+        <Columns data={weekly} x="week" y={metric} label={metricLabel}
+          fmtX={(v, long) => long ? 'Week of ' + fmtDate(v) : fmtWeek(v)}
+          tipExtra={d => metric === 'audits' && d.avg_score != null ? <div>avg score {d.avg_score}</div> : null} />
+        <details style={{ marginTop: 10 }}>
+          <summary className="tablelink" style={{ textDecoration: 'none' }}>Show as table</summary>
+          <div className="tbl-wrap" style={{ marginTop: 10, maxHeight: 300, overflowY: 'auto', boxShadow: 'none' }}>
+            <table><thead><tr><th>Week of</th><th>Audits</th><th>Homeowner</th><th>Signups</th><th>Avg score</th></tr></thead>
+              <tbody>{weekly.slice().reverse().map(d => <tr key={d.week}><td>{fmtDate(d.week)}</td><td className="num">{d.audits}</td><td className="num">{d.homeowner_audits}</td><td className="num">{d.signups}</td><td className="num">{d.avg_score ?? '—'}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <div className="grid2">
+        <div className="card">
+          <h2>Score distribution</h2>
+          <p className="hint">How every audited site has scored. Click a band to list those audits.</p>
+          <Columns data={buckets} x="b" y="n" label="Audits" height={200}
+            fmtX={(v, long) => long ? 'Score ' + v + '–' + (v === 90 ? 100 : v + 9) : String(v)} />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
+            {buckets.map(b => <button key={b.b} className="chip" style={{ cursor: 'pointer' }}
+              onClick={() => onOpenAudits({ min_score: b.b, max_score: b.b === 90 ? 100 : b.b + 9 })}>{b.b}–{b.b === 90 ? 100 : b.b + 9}: {b.n}</button>)}
+          </div>
+        </div>
+        <div className="card">
+          <h2>Sites audited more than once</h2>
+          <p className="hint">Repeat checks — builders tracking progress, or homeowners comparing.</p>
+          {data.topSites.length === 0 ? <div className="empty">No repeat audits yet</div> : (
+            <table><thead><tr><th>Site</th><th>Audits</th><th>Latest</th><th>Last run</th></tr></thead>
+              <tbody>{data.topSites.map(s => (
+                <tr key={s.site} className="click" onClick={() => onOpenAudits({ q: s.site })}>
+                  <td className="cell-main">{s.site}</td><td className="num">{s.audits}</td><td><Score v={s.latest_score} /></td><td>{ago(s.last_at)}</td>
+                </tr>))}</tbody></table>
+          )}
+        </div>
+      </div>
+
+      <div className="grid3">
+        <div className="card"><h2>Audience</h2><p className="hint">Who the audit was run for.</p>
+          <HBars rows={data.audience.map(a => ({ k: a.audience === 'homeowner' ? 'Homeowner' : 'Builder', n: a.n }))} k="k" v="n" /></div>
+        <div className="card"><h2>Accounts by region</h2><p className="hint">As entered at signup.</p><HBars rows={data.regions} k="region" v="n" /></div>
+        <div className="card"><h2>Accounts by trade</h2><p className="hint">Business type at signup.</p><HBars rows={data.businessTypes} k="business_type" v="n" /></div>
+      </div>
+    </>
+  );
+}
+
+/* ── generic list page ───────────────────────────────────────────────────── */
+function useList(path, filters, page, deps = []) {
+  const [state, setState] = useState({ loading: true, rows: [], total: 0, error: null });
+  useEffect(() => {
+    let alive = true;
+    setState(s => ({ ...s, loading: true, error: null }));
+    const t = setTimeout(() => {
+      api(path + qs({ ...filters, page, limit: 50 }))
+        .then(j => alive && setState({ loading: false, rows: j.rows, total: j.total, error: null }))
+        .catch(e => alive && setState({ loading: false, rows: [], total: 0, error: e.message }));
+    }, 250);
+    return () => { alive = false; clearTimeout(t); };
+  }, [path, JSON.stringify(filters), page, ...deps]);
+  return state;
+}
+
+function Pager({ page, total, setPage, limit = 50 }) {
+  const pages = Math.max(1, Math.ceil(total / limit));
+  return (
+    <div className="pager">
+      <button className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Prev</button>
+      <span>Page {page} of {pages} · {fmtN(total)} rows</span>
+      <button className="btn" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next →</button>
+    </div>
+  );
+}
+
+function DateFilters({ f, set }) {
+  return (<>
+    <label>From <input type="date" value={f.from || ''} onChange={e => set({ ...f, from: e.target.value })} /></label>
+    <label>To <input type="date" value={f.to || ''} onChange={e => set({ ...f, to: e.target.value })} /></label>
+  </>);
+}
+
+/* ── audits ──────────────────────────────────────────────────────────────── */
+function Audits({ initial, openAudit, openUser }) {
+  const [f, setF] = useState(initial || {});
+  const [page, setPage] = useState(1);
+  useEffect(() => { setF(initial || {}); setPage(1); }, [initial]);
+  const set = nf => { setF(nf); setPage(1); };
+  const { loading, rows, total, error } = useList('/audits', f, page);
+  const sortBy = k => set({ ...f, sort: k, dir: f.sort === k && f.dir !== 'asc' ? 'asc' : 'desc' });
+  const arrow = k => f.sort === k || (!f.sort && k === 'created') ? (f.dir === 'asc' ? ' ↑' : ' ↓') : '';
+  return (
+    <>
+      <h1>Audits</h1>
+      <p className="sub">Every audit ever run, newest first. Click a row to see the full report data.</p>
+      <div className="filters">
+        <input type="search" placeholder="Search URL, company, email or ID…" value={f.q || ''} onChange={e => set({ ...f, q: e.target.value })} />
+        <select value={f.audience || ''} onChange={e => set({ ...f, audience: e.target.value })}>
+          <option value="">All audiences</option><option value="builder">Builder</option><option value="homeowner">Homeowner</option>
+        </select>
+        <select value={f.owner || ''} onChange={e => set({ ...f, owner: e.target.value })}>
+          <option value="">Any owner</option><option value="user">Has account</option><option value="anon">Anonymous</option>
+        </select>
+        <label>Score <input type="number" min="0" max="100" style={{ width: 70 }} placeholder="min" value={f.min_score ?? ''} onChange={e => set({ ...f, min_score: e.target.value })} />–<input type="number" min="0" max="100" style={{ width: 70 }} placeholder="max" value={f.max_score ?? ''} onChange={e => set({ ...f, max_score: e.target.value })} /></label>
+        <DateFilters f={f} set={set} />
+        {Object.values(f).some(v => v !== '' && v !== undefined) && <button className="btn" onClick={() => set({})}>Clear</button>}
+        <span className="spacer" />
+        <a className="btn primary" href="/api/admin/export/audits.csv">⬇ Export all (CSV)</a>
+      </div>
+      {error && <div className="err">{error}</div>}
+      <div className="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th className="sortable" onClick={() => sortBy('url')}>Site{arrow('url')}</th>
+            <th className="sortable" onClick={() => sortBy('score')}>Score{arrow('score')}</th>
+            <th>Audience</th><th>Run by</th><th>Status</th>
+            <th className="sortable" onClick={() => sortBy('created')}>Run{arrow('created')}</th>
+          </tr></thead>
+          <tbody>
+            {loading && rows.length === 0 && <tr><td colSpan="6" className="loading">Loading…</td></tr>}
+            {!loading && rows.length === 0 && <tr><td colSpan="6" className="empty">No audits match</td></tr>}
+            {rows.map(r => (
+              <tr key={r.id} className="click" onClick={() => openAudit(r.id)}>
+                <td><div className="cell-main">{r.company_name || host(r.url)}</div><div className="cell-sub">{host(r.url)}{r.location ? ' · ' + r.location : ''}</div></td>
+                <td><Score v={r.score} /></td>
+                <td><span className={'chip' + (r.audience === 'homeowner' ? ' dark' : '')}>{r.audience === 'homeowner' ? 'Homeowner' : 'Builder'}</span></td>
+                <td>{r.user_email
+                  ? <button className="tablelink" onClick={e => { e.stopPropagation(); openUser(r.user_id); }}>{r.user_email}</button>
+                  : <span style={{ color: 'var(--muted)' }}>{r.unlock_email ? r.unlock_email + ' (unlock)' : 'Anonymous'}</span>}</td>
+                <td>{r.shared && <span className="chip">Shared</span>}{r.snapshots > 0 && <span className="chip">{r.snapshots} snapshots</span>}{!r.has_raw_data && <span className="chip no">No crawl data</span>}</td>
+                <td title={fmtDT(r.created_at)}>{fmtDate(r.created_at)}<div className="cell-sub">{ago(r.created_at)}</div></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Pager page={page} total={total} setPage={setPage} />
+    </>
+  );
+}
+
+function AuditDrawer({ id, onClose, openAudit, openUser }) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState(null);
+  useEffect(() => { setD(null); setErr(null); api('/audits/' + encodeURIComponent(id)).then(setD).catch(e => setErr(e.message)); }, [id]);
+  const a = d?.audit; const rep = a?.report_json || {}; const snap = rep.business_snapshot || {}; const hero = rep.hero || {};
+  const list = arr => Array.isArray(arr) && arr.filter(Boolean).length ? arr.filter(Boolean).map((x, i) => <span key={i} className="chip">{typeof x === 'string' ? x : JSON.stringify(x)}</span>) : <span style={{ color: 'var(--muted)' }}>None found</span>;
+  return (
+    <Drawer onClose={onClose} title={a ? (snap.company_name || host(a.url)) : 'Audit'} right={a && <Score v={a.score} />}
+      sub={a && <a href={a.url} target="_blank" rel="noopener noreferrer">{a.url}</a>}>
+      {err && <div className="err">{err}</div>}
+      {!d && !err && <div className="loading">Loading…</div>}
+      {a && <>
+        <section>
+          <dl className="kv">
+            <dt>Audit ID</dt><dd className="mono">{a.id}</dd>
+            <dt>Run</dt><dd>{fmtDT(a.created_at)}</dd>
+            <dt>Last analysed</dt><dd>{fmtDT(a.last_analyzed_at)}</dd>
+            <dt>Audience</dt><dd>{a.audience === 'homeowner' ? 'Homeowner' : 'Builder'}</dd>
+            <dt>Account</dt><dd>{a.user_email ? <button className="tablelink" onClick={() => openUser(a.user_id)}>{a.user_email}{a.user_company ? ' · ' + a.user_company : ''}</button> : 'Anonymous'}</dd>
+            <dt>Unlocked by email</dt><dd>{a.unlock_email ? a.unlock_email + ' · ' + fmtDT(a.unlocked_at) : '—'}</dd>
+            <dt>Public share link</dt><dd>{a.share_token ? <a href={'/r/' + a.share_token} target="_blank" rel="noopener noreferrer">/r/{a.share_token}</a> : 'Not shared'}</dd>
+            <dt>Crawl data</dt><dd>{a.raw_data_bytes ? a.pages_crawled + ' pages · ' + (a.raw_data_bytes < 1024 ? '<1' : Math.round(a.raw_data_bytes / 1024)) + ' KB stored' : 'Not stored'}</dd>
+          </dl>
+        </section>
+
+        {(hero.headline || hero.subtext) && <section>
+          <h3>Verdict</h3>
+          <div className="item"><p className="quote">{hero.headline}</p><div className="d">{hero.subtext}</div>{hero.ai_voice_intro && <p style={{ marginBottom: 0 }}>{hero.ai_voice_intro}</p>}</div>
+        </section>}
+
+        {(d.sameSite.length > 0 || d.snapshots.length > 0) && <section>
+          <h3>Score history for this site</h3>
+          <table><thead><tr><th>When</th><th>Score</th><th>Source</th></tr></thead><tbody>
+            {[...d.sameSite.map(s => ({ ...s, src: 'audit' })), { id: a.id, score: a.score, created_at: a.created_at, src: 'this' }, ...d.snapshots.map(s => ({ ...s, src: 'snapshot' }))]
+              .sort((x, y) => new Date(x.created_at) - new Date(y.created_at))
+              .map((s, i) => <tr key={i} className={s.src === 'audit' ? 'click' : ''} onClick={() => s.src === 'audit' && openAudit(s.id)}>
+                <td>{fmtDT(s.created_at)}</td><td><Score v={s.score} /></td>
+                <td>{s.src === 'this' ? <b>This audit</b> : s.src === 'snapshot' ? 'Weekly re-analysis' : <span className="tablelink">Other audit ({s.audience || 'builder'})</span>}</td></tr>)}
+          </tbody></table>
+        </section>}
+
+        <section>
+          <h3>Business snapshot</h3>
+          <dl className="kv">
+            <dt>What they do</dt><dd>{snap.one_liner || '—'}</dd>
+            <dt>Location</dt><dd>{snap.location || '—'}{snap.service_area ? ' · covers ' + snap.service_area : ''}</dd>
+            <dt>Established</dt><dd>{snap.established || '—'}{snap.years_trading ? ' · ' + snap.years_trading : ''}</dd>
+            <dt>Project values</dt><dd>{snap.project_value_range || '—'}</dd>
+            <dt>Owners</dt><dd>{list(snap.team?.owners)}</dd>
+            <dt>Work types</dt><dd>{list(snap.work_types)}</dd>
+            <dt>Accreditations</dt><dd>{list(snap.accreditations)}</dd>
+            <dt>Contact on site</dt><dd>{[snap.contact?.phone, snap.contact?.email, snap.contact?.address].filter(Boolean).join(' · ') || '—'}</dd>
+            <dt>Couldn't find</dt><dd>{list(snap.what_we_could_not_find)}</dd>
+          </dl>
+        </section>
+
+        {Array.isArray(rep.trust_questions) && rep.trust_questions.length > 0 && <section>
+          <h3>Trust questions</h3>
+          {rep.trust_questions.map((t, i) => (
+            <div className="tq" key={i} title={t.explanation}>
+              <div>{t.question}</div>
+              <div className="track"><div className="fillb" style={{ width: Math.min(100, t.score || 0) + '%' }} /></div>
+              <div className="mono" style={{ textAlign: 'right' }}>{t.score}</div>
+            </div>))}
+        </section>}
+
+        {Array.isArray(rep.trust_breakpoints) && rep.trust_breakpoints.length > 0 && <section>
+          <h3>Trust breakpoints ({rep.trust_breakpoints.length})</h3>
+          {rep.trust_breakpoints.map((b, i) => (
+            <div className="item" key={i}>
+              <div className="t"><span className={'chip' + (b.impact === 'critical' || b.impact === 'high' ? ' dark' : '')}>{b.impact}</span> {b.title}</div>
+              <div className="d">{b.evidence}</div>
+              {b.fix && <div style={{ marginTop: 6, fontSize: 13 }}><b>Fix:</b> {b.fix}</div>}
+            </div>))}
+        </section>}
+
+        {Array.isArray(rep.top_actions) && rep.top_actions.length > 0 && <section>
+          <h3>Top actions</h3>
+          {rep.top_actions.map((t, i) => (
+            <div className="item" key={i}><div className="t">{t.title} {t.impact_pts ? <span className="chip">+{t.impact_pts} pts</span> : null}</div><div className="d">{t.why}</div></div>))}
+        </section>}
+
+        {(d.enquiries.length > 0 || d.leads.length > 0) && <section>
+          <h3>Enquiries & leads from this audit</h3>
+          {d.enquiries.map(e => <div className="item" key={e.id}><div className="t">{e.service} <span className="chip">{e.status}</span></div><div className="d">{fmtDT(e.created_at)}{e.notes ? ' — ' + e.notes : ''}</div></div>)}
+          {d.leads.map((l, i) => <div className="item" key={i}><div className="t">{l.name}{l.company ? ' · ' + l.company : ''}</div><div className="d">{l.email} · viewed shared report {fmtDT(l.created_at)}</div></div>)}
+        </section>}
+
+        {d.crawledUrls.length > 0 && <section>
+          <details><summary>Pages crawled ({d.crawledUrls.length})</summary>
+            <ul style={{ fontSize: 13 }}>{d.crawledUrls.map(u => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer">{u}</a></li>)}</ul>
+          </details>
+        </section>}
+
+        <section>
+          <details><summary>Raw report JSON</summary><pre className="json">{JSON.stringify(rep, null, 2)}</pre></details>
+        </section>
+      </>}
+    </Drawer>
+  );
+}
+
+/* ── users ───────────────────────────────────────────────────────────────── */
+function Users({ openUser }) {
+  const [f, setF] = useState({});
+  const [page, setPage] = useState(1);
+  const set = nf => { setF(nf); setPage(1); };
+  const { loading, rows, total, error } = useList('/users', f, page);
+  return (
+    <>
+      <h1>Accounts</h1>
+      <p className="sub">Everyone who has signed up. Click a row for their audits, enquiries and consent history.</p>
+      <div className="filters">
+        <input type="search" placeholder="Search email, company, phone or region…" value={f.q || ''} onChange={e => set({ ...f, q: e.target.value })} />
+        <select value={f.verified || ''} onChange={e => set({ ...f, verified: e.target.value })}>
+          <option value="">Verified or not</option><option value="yes">Verified</option><option value="no">Not verified</option>
+        </select>
+        <DateFilters f={f} set={set} />
+        <span className="spacer" />
+        <a className="btn primary" href="/api/admin/export/users.csv">⬇ Export all (CSV)</a>
+      </div>
+      {error && <div className="err">{error}</div>}
+      <div className="tbl-wrap"><table>
+        <thead><tr><th>Account</th><th>Trade / region</th><th>Phone</th><th>Audits</th><th>Latest</th><th>Flags</th><th>Signed up</th><th>Last login</th></tr></thead>
+        <tbody>
+          {loading && rows.length === 0 && <tr><td colSpan="8" className="loading">Loading…</td></tr>}
+          {!loading && rows.length === 0 && <tr><td colSpan="8" className="empty">No accounts match</td></tr>}
+          {rows.map(u => (
+            <tr key={u.id} className="click" onClick={() => openUser(u.id)}>
+              <td><div className="cell-main">{u.company_name || '—'}</div><div className="cell-sub">{u.email}</div></td>
+              <td>{u.business_type || '—'}<div className="cell-sub">{u.region || ''}</div></td>
+              <td className="mono">{u.phone || '—'}</td>
+              <td className="num">{u.audits}</td>
+              <td><Score v={u.latest_score} /></td>
+              <td><YesNo v={u.email_verified} yes="Verified" no="Unverified" />{u.weekly_email_opt_in && <span className="chip">Weekly</span>}{u.consent_agency && <span className="chip">Agency OK</span>}</td>
+              <td title={fmtDT(u.created_at)}>{fmtDate(u.created_at)}</td>
+              <td>{ago(u.last_login_at)}</td>
+            </tr>))}
+        </tbody>
+      </table></div>
+      <Pager page={page} total={total} setPage={setPage} />
+    </>
+  );
+}
+
+function UserDrawer({ id, onClose, openAudit }) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState(null);
+  useEffect(() => { setD(null); setErr(null); api('/users/' + encodeURIComponent(id)).then(setD).catch(e => setErr(e.message)); }, [id]);
+  const u = d?.user;
+  return (
+    <Drawer onClose={onClose} title={u ? (u.company_name || u.email) : 'Account'} sub={u && u.email}>
+      {err && <div className="err">{err}</div>}
+      {!d && !err && <div className="loading">Loading…</div>}
+      {u && <>
+        <section><dl className="kv">
+          <dt>User ID</dt><dd className="mono">{u.id}</dd>
+          <dt>Phone</dt><dd className="mono">{u.phone || '—'}</dd>
+          <dt>Trade</dt><dd>{u.business_type || '—'}</dd>
+          <dt>Region</dt><dd>{u.region || '—'}</dd>
+          <dt>Signed up</dt><dd>{fmtDT(u.created_at)}</dd>
+          <dt>Last login</dt><dd>{fmtDT(u.last_login_at)}</dd>
+          <dt>Email verified</dt><dd>{u.email_verified ? 'Yes · ' + fmtDT(u.email_verified_at) : 'No' + (u.verify_sent_at ? ' · link sent ' + fmtDT(u.verify_sent_at) : '')}</dd>
+          <dt>Weekly email</dt><dd>{u.weekly_email_opt_in ? 'Opted in' + (u.last_weekly_email_at ? ' · last sent ' + fmtDT(u.last_weekly_email_at) : '') : 'Off'}</dd>
+          <dt>Consents</dt><dd>
+            <YesNo v={u.consent_tos} yes="Terms" no="Terms" /> <YesNo v={u.consent_auth} yes="Authorised" no="Authorised" /> <YesNo v={u.consent_agency} yes="Agency contact" no="Agency contact" />
+          </dd>
+        </dl></section>
+
+        <section><h3>Audits ({d.audits.length})</h3>
+          {d.audits.length === 0 ? <div className="d">No audits yet</div> :
+            <table><thead><tr><th>Site</th><th>Score</th><th>Run</th></tr></thead><tbody>
+              {d.audits.map(a => <tr key={a.id} className="click" onClick={() => openAudit(a.id)}><td><div className="cell-main">{a.company_name || host(a.url)}</div><div className="cell-sub">{host(a.url)} · {a.audience || 'builder'}</div></td><td><Score v={a.score} /></td><td>{fmtDate(a.created_at)}</td></tr>)}
+            </tbody></table>}
+        </section>
+
+        {d.competitors.length > 0 && <section><h3>Competitors tracked</h3>
+          {d.competitors.map((c, i) => <span key={i} className="chip">{host(c.url)} ({c.role})</span>)}</section>}
+
+        {d.enquiries.length > 0 && <section><h3>Enquiries</h3>
+          {d.enquiries.map(e => <div className="item" key={e.id}><div className="t">{e.service} <span className="chip">{e.status}</span></div><div className="d">{fmtDT(e.created_at)}{e.notes ? ' — ' + e.notes : ''}</div></div>)}</section>}
+
+        {d.leads.length > 0 && <section><h3>Leads from their shared reports ({d.leads.length})</h3>
+          <table><thead><tr><th>Name</th><th>Email</th><th>Company</th><th>When</th></tr></thead><tbody>
+            {d.leads.map((l, i) => <tr key={i}><td>{l.name}</td><td>{l.email}</td><td>{l.company || '—'}</td><td>{fmtDate(l.created_at)}</td></tr>)}</tbody></table></section>}
+
+        {d.feedback.length > 0 && <section><h3>Feedback sent</h3>
+          {d.feedback.map((f, i) => <div className="item" key={i}><div className="t"><span className="chip">{f.kind}</span> {fmtDT(f.created_at)}</div><div className="wrapcell">{f.message}</div></div>)}</section>}
+
+        <section><h3>Consent log</h3>
+          {d.consentLog.length === 0 ? <div className="d">No entries</div> :
+            <table><thead><tr><th>When</th><th>Consent</th><th>Granted</th><th>IP</th></tr></thead><tbody>
+              {d.consentLog.map((c, i) => <tr key={i}><td>{fmtDT(c.created_at)}</td><td>{c.consent_type}</td><td>{c.granted ? 'Yes' : 'Withdrawn'}</td><td className="mono">{c.ip_address || '—'}</td></tr>)}</tbody></table>}
+        </section>
+      </>}
+    </Drawer>
+  );
+}
+
+/* ── enquiries / leads / feedback ────────────────────────────────────────── */
+function Enquiries({ openUser, openAudit }) {
+  const [f, setF] = useState({}); const [page, setPage] = useState(1);
+  const set = nf => { setF(nf); setPage(1); };
+  const { loading, rows, total, error } = useList('/enquiries', f, page);
+  return (<>
+    <h1>Service enquiries</h1>
+    <p className="sub">Requests for help sent from the dashboard.</p>
+    <div className="filters">
+      <input type="search" placeholder="Search service, notes, email, site…" value={f.q || ''} onChange={e => set({ ...f, q: e.target.value })} />
+      <select value={f.status || ''} onChange={e => set({ ...f, status: e.target.value })}><option value="">Any status</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select>
+      <DateFilters f={f} set={set} /><span className="spacer" />
+      <a className="btn primary" href="/api/admin/export/enquiries.csv">⬇ Export all (CSV)</a>
+    </div>
+    {error && <div className="err">{error}</div>}
+    <div className="tbl-wrap"><table>
+      <thead><tr><th>Service</th><th>From</th><th>Phone</th><th>Audit</th><th>Notes</th><th>Status</th><th>Sent</th></tr></thead>
+      <tbody>
+        {loading && rows.length === 0 && <tr><td colSpan="7" className="loading">Loading…</td></tr>}
+        {!loading && rows.length === 0 && <tr><td colSpan="7" className="empty">No enquiries</td></tr>}
+        {rows.map(e => <tr key={e.id}>
+          <td className="cell-main">{e.service}</td>
+          <td>{e.user_id ? <button className="tablelink" onClick={() => openUser(e.user_id)}>{e.company_name || e.user_email}</button> : '—'}<div className="cell-sub">{e.user_email}</div></td>
+          <td className="mono">{e.phone || '—'}</td>
+          <td>{e.audit_id ? <button className="tablelink" onClick={() => openAudit(e.audit_id)}>{host(e.audit_url)}</button> : '—'} {e.audit_score != null && <Score v={e.audit_score} />}</td>
+          <td className="wrapcell">{e.notes || '—'}</td>
+          <td><span className={'chip' + (e.status === 'new' ? ' dark' : '')}>{e.status}</span></td>
+          <td title={fmtDT(e.created_at)}>{fmtDate(e.created_at)}</td>
+        </tr>)}
+      </tbody></table></div>
+    <Pager page={page} total={total} setPage={setPage} />
+  </>);
+}
+
+function Leads({ openUser, openAudit }) {
+  const [f, setF] = useState({}); const [page, setPage] = useState(1);
+  const set = nf => { setF(nf); setPage(1); };
+  const { loading, rows, total, error } = useList('/leads', f, page);
+  return (<>
+    <h1>Report leads</h1>
+    <p className="sub">People who entered their details to view a builder's shared report.</p>
+    <div className="filters">
+      <input type="search" placeholder="Search name, email, company…" value={f.q || ''} onChange={e => set({ ...f, q: e.target.value })} />
+      <DateFilters f={f} set={set} /><span className="spacer" />
+      <a className="btn primary" href="/api/admin/export/leads.csv">⬇ Export all (CSV)</a>
+    </div>
+    {error && <div className="err">{error}</div>}
+    <div className="tbl-wrap"><table>
+      <thead><tr><th>Viewer</th><th>Company</th><th>Report owner</th><th>Report</th><th>When</th></tr></thead>
+      <tbody>
+        {loading && rows.length === 0 && <tr><td colSpan="5" className="loading">Loading…</td></tr>}
+        {!loading && rows.length === 0 && <tr><td colSpan="5" className="empty">No leads yet</td></tr>}
+        {rows.map(l => <tr key={l.id}>
+          <td><div className="cell-main">{l.name}</div><div className="cell-sub">{l.email}</div></td>
+          <td>{l.company || '—'}</td>
+          <td>{l.owner_user_id ? <button className="tablelink" onClick={() => openUser(l.owner_user_id)}>{l.owner_company || l.owner_email}</button> : '—'}</td>
+          <td>{l.audit_id ? <button className="tablelink" onClick={() => openAudit(l.audit_id)}>{host(l.audit_url)}</button> : '—'}</td>
+          <td title={fmtDT(l.created_at)}>{fmtDate(l.created_at)}</td>
+        </tr>)}
+      </tbody></table></div>
+    <Pager page={page} total={total} setPage={setPage} />
+  </>);
+}
+
+function Feedback({ openUser }) {
+  const [f, setF] = useState({}); const [page, setPage] = useState(1);
+  const set = nf => { setF(nf); setPage(1); };
+  const { loading, rows, total, error } = useList('/feedback', f, page);
+  return (<>
+    <h1>Feedback & error flags</h1>
+    <p className="sub">Messages from the feedback widget on every page.</p>
+    <div className="filters">
+      <input type="search" placeholder="Search message, page, email…" value={f.q || ''} onChange={e => set({ ...f, q: e.target.value })} />
+      <select value={f.kind || ''} onChange={e => set({ ...f, kind: e.target.value })}><option value="">All kinds</option><option value="feedback">Feedback</option><option value="error">Error</option><option value="bug">Bug</option></select>
+      <DateFilters f={f} set={set} /><span className="spacer" />
+      <a className="btn primary" href="/api/admin/export/feedback.csv">⬇ Export all (CSV)</a>
+    </div>
+    {error && <div className="err">{error}</div>}
+    <div className="tbl-wrap"><table>
+      <thead><tr><th>Kind</th><th>Message</th><th>From</th><th>Page</th><th>When</th></tr></thead>
+      <tbody>
+        {loading && rows.length === 0 && <tr><td colSpan="5" className="loading">Loading…</td></tr>}
+        {!loading && rows.length === 0 && <tr><td colSpan="5" className="empty">No feedback yet</td></tr>}
+        {rows.map(r => <tr key={r.id}>
+          <td><span className={'chip' + (r.kind !== 'feedback' ? ' dark' : '')}>{r.kind}</span></td>
+          <td className="wrapcell">{r.message}</td>
+          <td>{r.user_id ? <button className="tablelink" onClick={() => openUser(r.user_id)}>{r.user_email}</button> : (r.name || r.email || 'Anonymous')}{r.user_id && r.name ? <div className="cell-sub">{r.name}</div> : null}</td>
+          <td className="cell-sub" style={{ maxWidth: 220 }}>{r.page_url ? <a href={r.page_url} target="_blank" rel="noopener noreferrer">{r.page_url.replace(/^https?:\/\/[^/]+/, '') || '/'}</a> : '—'}</td>
+          <td title={fmtDT(r.created_at)}>{fmtDate(r.created_at)}</td>
+        </tr>)}
+      </tbody></table></div>
+    <Pager page={page} total={total} setPage={setPage} />
+  </>);
+}
+
+/* ── drawer shell ────────────────────────────────────────────────────────── */
+function Drawer({ title, sub, right, onClose, children }) {
+  useEffect(() => {
+    const k = e => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  return (<>
+    <div className="overlay" onClick={onClose} />
+    <aside className="drawer" role="dialog" aria-label={title}>
+      <div className="drawer-head">
+        <div style={{ minWidth: 0 }}>
+          <h2>{title}</h2>
+          {sub && <div className="cell-sub" style={{ maxWidth: 560 }}>{sub}</div>}
+        </div>
+        {right && <div style={{ marginTop: 2 }}>{right}</div>}
+        <button className="x" onClick={onClose} aria-label="Close">×</button>
+      </div>
+      <div className="drawer-body">{children}</div>
+    </aside>
+  </>);
+}
+
+/* ── app shell ───────────────────────────────────────────────────────────── */
+const TABS = [['overview', 'Overview'], ['audits', 'Audits'], ['users', 'Accounts'], ['enquiries', 'Enquiries'], ['leads', 'Report leads'], ['feedback', 'Feedback']];
+
+function App() {
+  const [me, setMe] = useState(null);
+  const [fatal, setFatal] = useState(null);
+  const [overview, setOverview] = useState(null);
+  const [tab, setTab] = useState(() => (location.hash.replace('#', '') || 'overview'));
+  const [auditFilter, setAuditFilter] = useState(null);
+  const [drawer, setDrawer] = useState(null); /* {type:'audit'|'user', id} */
+
+  useEffect(() => {
+    api('/me').then(m => { setMe(m); return api('/overview'); }).then(setOverview)
+      .catch(e => setFatal(e.message === 'NOACCESS' ? 'NOACCESS' : e.message));
+  }, []);
+  useEffect(() => { history.replaceState(null, '', '#' + tab); }, [tab]);
+
+  const openAudit = useCallback(id => setDrawer({ type: 'audit', id }), []);
+  const openUser = useCallback(id => setDrawer({ type: 'user', id }), []);
+  const close = useCallback(() => setDrawer(null), []);
+  const openAudits = f => { setAuditFilter(f); setTab('audits'); };
+
+  if (fatal === 'NOACCESS') return <div className="wrap"><h1>Not found</h1><p className="sub">This account doesn't have admin access.</p><a className="btn" href="/dashboard">Go to dashboard</a></div>;
+  if (fatal) return <div className="wrap"><div className="err">{fatal}</div></div>;
+  if (!me || !overview) return <div className="wrap loading">Loading admin…</div>;
+
+  const t = overview.totals;
+  const counts = { audits: t.audits, users: t.users, enquiries: t.enquiries, leads: t.report_leads, feedback: t.feedback };
+
+  return (<>
+    <header className="top"><div className="top-inner">
+      <a className="brand" href="/admin"><img src="/assets/logo/builderaudit-mark.svg" alt="" />BuilderAudit <span className="tag">Admin</span></a>
+      <nav className="tabs">
+        {TABS.map(([k, l]) => <button key={k} className={'tab' + (tab === k ? ' on' : '')} onClick={() => { setTab(k); if (k === 'audits') setAuditFilter(null); }}>
+          {l}{counts[k] !== undefined && <span className="n">{fmtN(counts[k])}</span>}</button>)}
+      </nav>
+      <div className="who">{me.email} · <a href="/dashboard">Dashboard</a></div>
+    </div></header>
+
+    <main className="wrap">
+      {tab === 'overview' && <Overview data={overview} onOpenAudits={openAudits} />}
+      {tab === 'audits' && <Audits initial={auditFilter} openAudit={openAudit} openUser={openUser} />}
+      {tab === 'users' && <Users openUser={openUser} />}
+      {tab === 'enquiries' && <Enquiries openUser={openUser} openAudit={openAudit} />}
+      {tab === 'leads' && <Leads openUser={openUser} openAudit={openAudit} />}
+      {tab === 'feedback' && <Feedback openUser={openUser} />}
+    </main>
+
+    {drawer?.type === 'audit' && <AuditDrawer key={drawer.id} id={drawer.id} onClose={close} openAudit={openAudit} openUser={openUser} />}
+    {drawer?.type === 'user' && <UserDrawer key={drawer.id} id={drawer.id} onClose={close} openAudit={openAudit} />}
+  </>);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

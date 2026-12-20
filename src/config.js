@@ -22,6 +22,7 @@ const config = Object.freeze({
   ENQUIRY_TO_EMAIL: process.env.ENQUIRY_TO_EMAIL || null,
   FROM_EMAIL: process.env.FROM_EMAIL || null,
   COMPANIES_HOUSE_API_KEY: process.env.COMPANIES_HOUSE_API_KEY || null,
+  ADMIN_EMAILS: process.env.ADMIN_EMAILS || null,
   NODE_ENV: process.env.NODE_ENV || 'production',
   PORT: process.env.PORT || '3000',
 });
@@ -43,6 +44,7 @@ try {
   console.log('  RESEND_API_KEY:  ' + (config.RESEND_API_KEY ? 'present' : '✗ MISSING'));
   console.log('  ENQUIRY_TO_EMAIL: ' + (config.ENQUIRY_TO_EMAIL || '(default)'));
   console.log('  FROM_EMAIL:      ' + (config.FROM_EMAIL || '(default)'));
+  console.log('  ADMIN_EMAILS:    ' + (config.ADMIN_EMAILS ? 'present (' + config.ADMIN_EMAILS.split(',').filter(Boolean).length + ' admin)' : '⚠ MISSING (admin panel disabled)'));
   console.log('  COMPANIES_HOUSE_API_KEY: ' + (config.COMPANIES_HOUSE_API_KEY ? 'present' : '⚠ MISSING (company check feature disabled)'));
 } catch (err) {
   console.error('[config] Logging error (ignored):', err.message);
